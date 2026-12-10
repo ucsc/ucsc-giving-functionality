@@ -8,7 +8,7 @@ See @README.md for project overview
 
 ## Roadmap management
 
-Always check @ROADMAP.md first to understand current priorities and progress.
+Current priorities, progress and non-goals: @ROADMAP.md
 
 ## Commands
 
@@ -62,7 +62,7 @@ This is the core behavior. Funds carry a `fund-type` term and a `designation` po
 
 Both paths compose that URL through **`ucscgiving_build_fund_url( $post_id )`** — the one place it is built. Change URL construction there, not in the callers. The callers differ only in what they do when there is no `base_url`: the binding returns an empty string, the permalink filter returns the unmodified permalink. `tests/php/BuildFundUrlTest.php` has a guard asserting the two agree.
 
-**Fund type is owned by the `fund-type` taxonomy, not by ACF** (#3). `ucscgiving_link_filter()` reads it with `has_term( 'Standard', 'fund-type', $post->ID )` — there is no `fund-type-term` ACF field any more, and adding a taxonomy field targeting `fund-type` would reintroduce the second writer that caused the long-standing double-save bug. The taxonomy carries `show_ui = 1` **and** `show_in_rest = 1`; both are load-bearing, since the editor round-trips term state through REST and needs a panel that actually updates it.
+**Fund type is owned by the `fund-type` taxonomy, not by ACF** (#3). `ucscgiving_link_filter()` reads it with `has_term( 'Standard', 'fund-type', $post->ID )`. Do not add an ACF taxonomy field that targets `fund-type`: it would be a second writer for the term, and two writers make a fund need two saves before a type change sticks. The taxonomy carries `show_ui = 1` **and** `show_in_rest = 1`; both are load-bearing, since the editor round-trips term state through REST and needs a panel that actually updates it.
 
 Two consequences worth remembering:
 
